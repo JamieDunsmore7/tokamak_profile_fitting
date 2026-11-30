@@ -37,13 +37,13 @@ def reduced_chi_squared_inside_separatrix(psi, ydata, yfit, yerr, num_params,
 # Data cleaning
 # ---------------------------------------------------------------------------
 
-def remove_zeros_ne_te(psi, ne, te, ne_err, te_err, core_only=True):
+def remove_zeros_and_nan_ne_te(psi, ne, te, ne_err, te_err, core_only=True):
     """Remove points where ne or te is zero. If core_only, only remove inside
     the separatrix (psi < 1) so physical SOL zeros are preserved."""
     if core_only:
-        mask = ((ne != 0) & (te != 0)) | (psi >= 1.0)
+        mask = ((ne != 0) & (te != 0) & (~np.isnan(ne)) & (~np.isnan(te))) | (psi >= 1.0)
     else:
-        mask = (ne != 0) & (te != 0)
+        mask = (ne != 0) & (te != 0) & (~np.isnan(ne)) & (~np.isnan(te))
     return psi[mask], ne[mask], te[mask], ne_err[mask], te_err[mask]
 
 

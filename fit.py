@@ -21,7 +21,7 @@ from scipy.interpolate import interp1d
 
 from .profiles.fit_functions import get_fit_function, Cubic, Osborne_linear_initial_guesses
 from .utils import (
-    remove_zeros_ne_te, add_sol_zero,
+    remove_zeros_and_nan_ne_te, add_sol_zero,
     apply_2pt_shift, reduced_chi_squared_inside_separatrix,
 )
 
@@ -40,24 +40,24 @@ def master_fit(
     device,
     t_min,
     t_max,
-    coordinate         = 'psinorm',
-    mode               = 'per_slice',
-    core_order         = 3,
-    sol_order          = 0,
-    enforce_mtanh      = True,
-    shift_to_2pt_model = False,
-    scale_to_tci       = False,
-    set_te_floor       = None,
-    set_ne_floor       = None,
-    set_min_errorbar   = True,
-    remove_zeros       = True,
-    add_sol_zero_flag  = True,
+    coordinate           = 'psinorm',
+    mode                 = 'per_slice',
+    core_order           = 3,
+    sol_order            = 0,
+    enforce_mtanh        = True,
+    shift_to_2pt_model   = False,
+    scale_to_tci         = False,
+    set_te_floor         = None,
+    set_ne_floor         = None,
+    set_min_errorbar     = True,
+    remove_zeros_and_nan = True,
+    add_sol_zero_flag    = True,
     use_edge_chi_squared = False,
-    plot               = False,
-    debug_plot         = False,
-    return_raw_data    = False,
-    return_errorbars   = False,
-    psi_grid           = None,
+    plot                 = False,
+    debug_plot           = False,
+    return_raw_data      = False,
+    return_errorbars     = False,
+    psi_grid             = None,
 ):
     """Fit Te and ne pedestal profiles to Thomson scattering data.
 
@@ -83,7 +83,7 @@ def master_fit(
     set_te_floor : minimum Te value to enforce on fitted profiles (eV)
     set_ne_floor : minimum ne value (m^-3)
     set_min_errorbar : apply absolute and relative error floors before fitting
-    remove_zeros : strip zero-valued data points inside the separatrix
+    remove_zeros_and_nan : strip zero-valued and nan-valued data points inside the separatrix
     add_sol_zero_flag : add an anchor zero in the SOL to constrain the fit
     use_edge_chi_squared : evaluate chi-squared only in 0.6 < psi < 1.0
     plot     : show a plot of each fit as it is produced
@@ -180,8 +180,8 @@ def master_fit(
         if np.all(np.isnan(psi_t)) or np.all(psi_t < 0):
             continue
 
-        if remove_zeros:
-            psi_t, ne_t, te_t, ne_err_t, te_err_t = remove_zeros_ne_te(
+        if remove_zeros_and_nan:
+            psi_t, ne_t, te_t, ne_err_t, te_err_t = remove_zeros_and_nan_ne_te(
                 psi_t, ne_t, te_t, ne_err_t, te_err_t, core_only=True)
             
         valid    = (ne_err_t != 0) & (te_err_t != 0)
@@ -200,6 +200,12 @@ def master_fit(
 
         centre_ne = ne_t[np.argmin(psi_t)]
         centre_te = te_t[np.argmin(psi_t)]
+
+        # print(centre_ne)
+        # print(centre_te)
+        # print(te_t)
+        # print(ne_t)
+
         phys      = (ne_t < 1.5 * centre_ne) & (te_t < 1.5 * centre_te)
         psi_t     = psi_t[phys]
         ne_t      = ne_t[phys];    ne_err_t = ne_err_t[phys]
