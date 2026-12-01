@@ -213,6 +213,12 @@ def load_Te_sep_inputs(shot, eq=None):
             P_rad       = _trace('\\top.spectroscopy.bolometer:results:foil:main_power')
             P_rad_diode = False
         except Exception:
+            pass
+        
+        try:
+            P_rad       = _trace('\\top.spectroscopy.bolometer:results:main:main_power')
+            P_rad_diode = False
+        except Exception:
             P_rad       = _trace('\\top.spectroscopy.bolometer:twopi_diode')
             P_rad_diode = True
 

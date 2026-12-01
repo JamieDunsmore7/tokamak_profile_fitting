@@ -18,6 +18,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 from scipy.interpolate import interp1d
+import traceback
 
 from .profiles.fit_functions import get_fit_function, Cubic, Osborne_linear_initial_guesses
 from .utils import (
@@ -166,6 +167,7 @@ def master_fit(
             te_sep_inputs = dev.load_Te_sep_inputs(shot, eq=data.get('eq'))
         except Exception as exc:
             # fall back to per-slice loading, which reports its own errors
+            traceback.print_exc()
             print(f'  2pt model inputs could not be preloaded: {exc}')
 
     # ---- clean each time slice ----
@@ -200,11 +202,6 @@ def master_fit(
 
         centre_ne = ne_t[np.argmin(psi_t)]
         centre_te = te_t[np.argmin(psi_t)]
-
-        # print(centre_ne)
-        # print(centre_te)
-        # print(te_t)
-        # print(ne_t)
 
         phys      = (ne_t < 1.5 * centre_ne) & (te_t < 1.5 * centre_te)
         psi_t     = psi_t[phys]
